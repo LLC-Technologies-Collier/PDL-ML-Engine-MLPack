@@ -32,12 +32,8 @@ jobs:
           perl-version: ${{ matrix.perl-version }}
       - name: Install PDL dependencies
         uses: PDLPorters/devops/github-actions/install-dep-pdl-dep@master
-      - name: Install native dependencies (Linux)
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libmlpack-dev libarmadillo-dev libblas-dev liblapack-dev
-      - name: Install native dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: brew install mlpack armadillo
+      - name: Install mlpack
+        uses: PDLPorters/devops/github-actions/install-dep-mlpack@master
       - name: 'ci-dist: target-all'
         uses: PDLPorters/devops/github-actions/ci-dist@master
         with:
