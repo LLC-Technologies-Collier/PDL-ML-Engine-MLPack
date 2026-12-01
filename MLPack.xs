@@ -53,6 +53,13 @@ PPCODE:
 
     int64_t n_features = (int64_t)px->dims[0];
     int64_t n_samples  = (int64_t)px->dims[1];
+    if (n_features <= 0 || n_samples <= 0) {
+        croak("linear_regression requires n_features > 0 and n_samples > 0");
+    }
+    if ((int64_t)py->dims[0] != n_samples) {
+        croak("linear_regression response length (%ld) must match n_samples (%ld)",
+              (long)py->dims[0], (long)n_samples);
+    }
 
     pdl* params_pdl = PDL->pdlnew();
     params_pdl->datatype = PDL_D;
@@ -95,6 +102,15 @@ PPCODE:
 
     int64_t n_features = (int64_t)px->dims[0];
     int64_t n_samples  = (int64_t)px->dims[1];
+    if (n_features <= 0 || n_samples <= 0) {
+        croak("kmeans requires n_features > 0 and n_samples > 0");
+    }
+    if (k <= 0 || (int64_t)k > n_samples) {
+        croak("kmeans requires 0 < k <= n_samples (got k=%d, n_samples=%ld)", k, (long)n_samples);
+    }
+    if ((size_t)n_features > SIZE_MAX / (size_t)k / sizeof(double)) {
+        croak("kmeans centroid buffer size overflow");
+    }
 
     pdl* assign_pdl = PDL->pdlnew();
     assign_pdl->datatype = PDL_LL;
