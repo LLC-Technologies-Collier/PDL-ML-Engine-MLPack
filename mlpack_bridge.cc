@@ -5,7 +5,19 @@
 #define MLPACK_CORE_DATA_SAVE_IMAGE_HPP
 #define MLPACK_CORE_DATA_IMAGE_RESIZE_CROP_HPP
 #define MLPACK_CORE_DATA_IMAGE_BOUNDING_BOX_HPP
-#include <mlpack.hpp>
+#if defined(__has_include)
+#  if __has_include(<mlpack/core/audio/audio.hpp>) && !__has_include(<mlpack/core/audio/bundled/dr_mp3.h>) && !__has_include(<dr_mp3.h>)
+#    define MLPACK_CORE_AUDIO_AUDIO_HPP
+#    define MLPACK_CORE_DATA_LOAD_AUDIO_HPP
+#    define MLPACK_CORE_DATA_SAVE_AUDIO_HPP
+#    define MLPACK_CORE_DATA_LOAD_IMPL_HPP
+#    define MLPACK_CORE_DATA_SAVE_IMPL_HPP
+     namespace mlpack { class AudioOptions; }
+#  endif
+#endif
+#include <mlpack/core.hpp>
+#include <mlpack/methods/linear_regression/linear_regression.hpp>
+#include <mlpack/methods/kmeans/kmeans.hpp>
 
 #include <cstring>
 #include <exception>
