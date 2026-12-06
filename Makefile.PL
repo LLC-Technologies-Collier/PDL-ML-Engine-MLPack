@@ -3,11 +3,32 @@ use strict;
 use warnings;
 use ExtUtils::MakeMaker;
 use ExtUtils::CppGuess;
-use Alien::MLPack;
 use PDL::Core::Dev;
 
-my $cflags       = Alien::MLPack->cflags // '';
-my $libs         = Alien::MLPack->libs   // '-larmadillo';
+sub _probe_mlpack {
+    my $use_sys = $ENV{PDL_USE_SYSTEM_LIBS};
+    if (system('pkg-config', '--exists', 'mlpack', 'armadillo') == 0) {
+        my $cf = `pkg-config --cflags mlpack armadillo`;
+        my $lb = `pkg-config --libs mlpack armadillo`;
+        chomp($cf, $lb);
+        return ($cf, $lb, 1) if $? == 0 && length($lb);
+    }
+    if ($use_sys || -f '/usr/include/mlpack.hpp' || -f '/usr/include/mlpack/core.hpp') {
+        for my $inc ('/usr/include', '/usr/local/include') {
+            if (-f $inc . '/mlpack.hpp' || -f $inc . '/mlpack/core.hpp') {
+                return ('-I' . $inc, '-larmadillo', 1);
+            }
+        }
+        die 'PDL_USE_SYSTEM_LIBS set but system mlpack headers (mlpack.hpp) not found; install libmlpack-dev libarmadillo-dev' if $use_sys;
+    }
+    if (eval { require Alien::MLPack; 1 }) {
+        return (Alien::MLPack->cflags // '', Alien::MLPack->libs // '-larmadillo', 0);
+    }
+    warn "NA: mlpack/armadillo C++ library not found via pkg-config, system headers, or Alien::MLPack. Install libmlpack-dev libarmadillo-dev (Debian/Ubuntu) or Alien::MLPack from CPAN.\n";
+    exit 0;
+}
+
+my ($cflags, $libs, $using_system) = _probe_mlpack();
 my $pdl_inc      = PDL::Core::Dev::PDL_INCLUDE();
 my $guess        = ExtUtils::CppGuess->new();
 my %cpp_opts     = $guess->makemaker_options();
@@ -23,7 +44,7 @@ WriteMakefile(
     LICENSE            => 'perl_5',
     MIN_PERL_VERSION   => '5.010',
     CONFIGURE_REQUIRES => {
-        'Alien::MLPack'       => '0.011',
+        ($using_system ? () : ('Alien::MLPack' => '0.011')),
         'ExtUtils::MakeMaker' => '0',
         'ExtUtils::CppGuess'  => '0.26',
         'PDL'                 => '2.080',
