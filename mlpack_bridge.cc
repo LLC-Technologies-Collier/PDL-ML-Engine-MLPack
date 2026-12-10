@@ -25,6 +25,17 @@
 #include <fstream>
 #include <string>
 
+#if !defined(MLPACK_VERSION_MAJOR) || (MLPACK_VERSION_MAJOR < 4)
+using PdlLinearRegression = mlpack::regression::LinearRegression;
+using PdlKMeans           = mlpack::kmeans::KMeans<>;
+#elif (MLPACK_VERSION_MAJOR == 4 && MLPACK_VERSION_MINOR < 5)
+using PdlLinearRegression = mlpack::LinearRegression;
+using PdlKMeans           = mlpack::KMeans<>;
+#else
+using PdlLinearRegression = mlpack::LinearRegression<>;
+using PdlKMeans           = mlpack::KMeans<>;
+#endif
+
 static thread_local std::string g_last_error;
 static std::string g_version_str;
 
@@ -52,7 +63,7 @@ extern "C" int pdl_mlpack_linear_regression(
         arma::mat X(const_cast<double*>(x_data), n_features, n_samples, false, true);
         arma::rowvec y(const_cast<double*>(y_data), n_samples, false, true);
 
-        mlpack::LinearRegression lr(X, y, lambda);
+        PdlLinearRegression lr(X, y, lambda);
         const arma::vec& params = lr.Parameters();
         std::memcpy(out_params, params.memptr(), static_cast<size_t>(params.n_elem) * sizeof(double));
 
@@ -79,7 +90,7 @@ extern "C" int pdl_mlpack_kmeans(
         arma::Row<size_t> assignments;
         arma::mat centroids;
 
-        mlpack::KMeans<> km;
+        PdlKMeans km;
         km.Cluster(X, static_cast<size_t>(k), assignments, centroids);
 
         for (int64_t i = 0; i < n_samples; ++i) {
@@ -94,7 +105,7 @@ extern "C" int pdl_mlpack_kmeans(
 }
 
 struct pdl_mlpack_lr {
-    mlpack::LinearRegression<> model;
+    PdlLinearRegression model;
     double lambda;
     bool   fitted;
     explicit pdl_mlpack_lr(double l) : lambda(l), fitted(false) {}
@@ -127,7 +138,7 @@ extern "C" int pdl_mlpack_lr_fit(
     try {
         arma::mat X(const_cast<double*>(x_data), n_features, n_samples, false, true);
         arma::rowvec y(const_cast<double*>(y_data), n_samples, false, true);
-        h->model = mlpack::LinearRegression(X, y, h->lambda);
+        h->model = PdlLinearRegression(X, y, h->lambda);
         h->fitted = true;
         return 1;
     } catch (const std::exception& e) {
