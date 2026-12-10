@@ -242,7 +242,6 @@ extern "C" pdl_mlpack_lr* pdl_mlpack_lr_load(const char* path) {
                 throw std::runtime_error(std::string("Failed reading parameters from: ") + path);
             }
             h->model.Lambda() = lam;
-            h->model.Intercept() = (icpt != 0);
             h->model.Parameters() = std::move(params);
 #endif
             h->lambda = h->model.Lambda();
