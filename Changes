@@ -1,5 +1,9 @@
 Revision history for PDL-ML-Engine-MLPack
 
+0.018  2026-12-21
+        - Remove PDL_USE_SYSTEM_LIBS override from Makefile.PL.
+        - Add t/02-estimator-compliance.t to MANIFEST.
+
 0.017  2026-12-11
         - Replace exit 0 in Makefile.PL with Alien::MLPack CONFIGURE_REQUIRES fallback, ensmallen.hpp probe, and non-zero die.
         - Support MLPack 3.4.x (Ubuntu 22.04, Armadillo binary serialization fallback) and MLPack 4.3.x (Ubuntu 24.04) alongside 4.5+ in mlpack_bridge.cc.
