@@ -9,5 +9,4 @@ examples/quickstart.pl
 lib/PDL/ML/Engine/MLPack.pm
 mlpack_bridge.cc
 mlpack_bridge.h
-t/00-load.t
 t/02-estimator-compliance.t
