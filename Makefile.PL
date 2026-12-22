@@ -7,6 +7,10 @@ use PDL::Core::Dev;
 
 sub _has_ensmallen {
     my (@extra_inc) = @_;
+    if ($ENV{CPLUS_INCLUDE_PATH}) {
+        my $sep = $^O eq 'MSWin32' ? qr/[;:]/ : qr/:/;
+        push @extra_inc, split $sep, $ENV{CPLUS_INCLUDE_PATH};
+    }
     for my $inc (@extra_inc, '/usr/include', '/usr/local/include') {
         next unless defined $inc && length $inc;
         return 1 if -f $inc . '/ensmallen.hpp';
@@ -21,8 +25,17 @@ sub _probe_mlpack {
         chomp($cf, $lb);
         if ($? == 0 && length($lb)) {
             my @inc_dirs = ($cf =~ /-I(\S+)/g);
+            for my $pkg (qw(ensmallen mlpack armadillo)) {
+                my $incdir = `pkg-config --variable=includedir $pkg 2>&1`;
+                chomp($incdir) if defined $incdir;
+                push @inc_dirs, $incdir if $? == 0 && defined $incdir && -d $incdir;
+            }
             die "mlpack found via pkg-config, but ensmallen.hpp was not found; install libensmallen-dev\n"
                 unless _has_ensmallen(@inc_dirs);
+            if ($^O eq 'MSWin32') {
+                # Strip bogus MSYS2 mlpack.pc build-host path flags like -lD:/M/msys64/...
+                $lb =~ s/-l[A-Za-z]:\S+//g;
+            }
             return ($cf, $lb, 1);
         }
     }
@@ -54,6 +67,8 @@ my $cpp_compiler = $guess->compiler_command() || 'g++';
 my $cpp_libs     = $guess->linker_flags()     || '-lstdc++';
 my $cpp_flags    = ($cpp_opts{CCFLAGS} || '') . ' -std=c++17';
 
+my $blas_libs = $^O eq 'MSWin32' ? '-lopenblas' : '-lblas -llapack';
+
 WriteMakefile(
     NAME               => 'PDL::ML::Engine::MLPack',
     AUTHOR             => q{C.J. Collier <cjac@google.com>},
@@ -70,7 +85,7 @@ WriteMakefile(
     TEST_REQUIRES => { 'Test::More' => '0.88', 'PDL::ML' => '0.002' },
     PREREQ_PM     => { 'PDL' => '2.093' },
     INC           => '-I. ' . $pdl_inc . ' ' . $cflags,
-    LIBS          => [ $libs . ' -lblas -llapack ' . $cpp_libs ],
+    LIBS          => [ $libs . ' ' . $blas_libs . ' ' . $cpp_libs ],
     ($^O eq 'darwin' ? (dynamic_lib => { OTHERLDFLAGS => "$libs -framework Accelerate" }) : ()),
     OBJECT        => 'MLPack$(OBJ_EXT) mlpack_bridge$(OBJ_EXT)',
     XS            => { 'MLPack.xs' => 'MLPack.c' },
