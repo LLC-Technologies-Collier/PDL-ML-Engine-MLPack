@@ -1,6 +1,6 @@
 Revision history for PDL-ML-Engine-MLPack
 
-{{$NEXT}}
+0.018  2026-12-24
     - ci(windows): install ExtUtils::CppGuess configure dep
     - ci(windows): install Alien::MLPack configure dep before cpanm --installdeps
     - ci(windows): run windows-ci in cjacgoog/pdl-ml-ci-windows:5.42-pdl
