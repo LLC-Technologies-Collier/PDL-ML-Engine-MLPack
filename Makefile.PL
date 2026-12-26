@@ -101,7 +101,8 @@ WriteMakefile(
 
 package MY;
 sub postamble {
-    return <<"END_MAKE";
+    my $pdldoc = PDL::Core::Dev->can('pdldoc_add') ? PDL::Core::Dev::pdldoc_add() : '';
+    return $pdldoc . <<"END_MAKE";
 CXX = $cpp_compiler
 CXXFLAGS = $cpp_flags -O2 -fPIC
 

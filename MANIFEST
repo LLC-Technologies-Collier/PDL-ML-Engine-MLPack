@@ -10,3 +10,4 @@ lib/PDL/ML/Engine/MLPack.pm
 mlpack_bridge.cc
 mlpack_bridge.h
 t/02-estimator-compliance.t
+t/pdldoc.t
